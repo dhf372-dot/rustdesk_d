@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +24,8 @@ import '../../models/platform_model.dart';
 import '../../common/shared_state.dart';
 import './popup_menu.dart';
 import './kb_layout_type_chooser.dart';
+import './uu_remote_controls.dart';
+import './uu_style.dart';
 import 'package:flutter_hbb/utils/scale.dart';
 import 'package:flutter_hbb/common/widgets/custom_scale_base.dart';
 
@@ -834,6 +837,15 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       }
     }));
 
+    if (isHorizontal && widget.ffi.connType == ConnType.defaultConn) {
+      toolbarItems.add(const SizedBox(width: 4));
+      toolbarItems.add(UuTelemetryPill(ffi: widget.ffi));
+      toolbarItems.add(UuQualityTierButton(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(UuFpsTierButton(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(UuPrivacyToggleButton(id: widget.id, ffi: widget.ffi));
+      toolbarItems.add(const SizedBox(width: 4));
+    }
+
     toolbarItems
         .add(_ControlMenu(id: widget.id, ffi: widget.ffi, state: widget.state));
     toolbarItems.add(_DisplayMenu(
@@ -852,7 +864,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     }
     if (!isWeb) toolbarItems.add(_RecordMenu());
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
-    final toolbarBorderRadius = BorderRadius.all(Radius.circular(4.0));
+    final toolbarBorderRadius = BorderRadius.all(Radius.circular(10.0));
     // innerAxis: how the toolbar icons themselves flow.
     // outerAxis: how the toolbar block and the handle stack against each other
     // (perpendicular to the dock edge, so the handle hangs off the interior face).
@@ -861,33 +873,52 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     final spacer = isHorizontal
         ? SizedBox(width: _ToolbarTheme.buttonHMargin * 2)
         : SizedBox(height: _ToolbarTheme.buttonHMargin * 2);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final toolbarBody = SingleChildScrollView(
+      scrollDirection: innerAxis,
+      child: Theme(
+        data: themeData(),
+        child: _ToolbarTheme.borderWrapper(
+            context,
+            Flex(
+              direction: innerAxis,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                spacer,
+                ...toolbarItems,
+                spacer,
+              ],
+            ),
+            toolbarBorderRadius),
+      ),
+    );
     final toolbarMaterial = Material(
       elevation: _ToolbarTheme.elevation,
       shadowColor: MyTheme.color(context).shadow,
       borderRadius: toolbarBorderRadius,
-      color: Theme.of(context)
-          .menuBarTheme
-          .style
-          ?.backgroundColor
-          ?.resolve(MaterialState.values.toSet()),
-      child: SingleChildScrollView(
-        scrollDirection: innerAxis,
-        child: Theme(
-          data: themeData(),
-          child: _ToolbarTheme.borderWrapper(
-              context,
-              Flex(
-                direction: innerAxis,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  spacer,
-                  ...toolbarItems,
-                  spacer,
-                ],
+      color: isDark
+          ? Colors.transparent
+          : Theme.of(context)
+              .menuBarTheme
+              .style
+              ?.backgroundColor
+              ?.resolve(MaterialState.values.toSet()),
+      child: isDark
+          ? ClipRRect(
+              borderRadius: toolbarBorderRadius,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: kUuToolbarBg,
+                    borderRadius: toolbarBorderRadius,
+                    border: Border.all(color: kUuBorder, width: 1),
+                  ),
+                  child: toolbarBody,
+                ),
               ),
-              toolbarBorderRadius),
-        ),
-      ),
+            )
+          : toolbarBody,
     );
     final handle = _buildDraggableCollapse(context, edge, isHorizontal);
     // The handle hangs off the interior face of the toolbar (away from the

@@ -1484,10 +1484,10 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
       unSelectedTextColor: Color.fromARGB(255, 192, 192, 192),
       selectedIconColor: Color.fromARGB(255, 192, 192, 192),
       unSelectedIconColor: Color.fromARGB(255, 255, 255, 255),
-      dividerColor: Color.fromARGB(255, 64, 64, 64),
-      hoverColor: Colors.black26,
+      dividerColor: Color(0x1EFFFFFF),
+      hoverColor: Color(0xFF1C273D),
       closeHoverColor: Colors.black,
-      selectedTabBackgroundColor: Colors.black26);
+      selectedTabBackgroundColor: Color(0xFF162033));
 
   @override
   ThemeExtension<TabbarTheme> copyWith({
