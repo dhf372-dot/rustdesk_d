@@ -736,7 +736,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                     style: TextStyle(fontSize: 13, color: textPrimary),
                     decoration: InputDecoration(
                       isDense: true,
-                      hintText: '输入 IP:端口 或设备 ID（如 183.159.104.150:8899）',
+                      hintText: '输入 IP:端口 或设备 ID（如 192.168.1.100:8899）',
                       hintStyle: TextStyle(fontSize: 12, color: textMuted),
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),

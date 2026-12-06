@@ -1026,89 +1026,89 @@ class _UuFloatingControlBallState extends State<UuFloatingControlBall> {
     final privacyActive = PrivacyModeState.find(widget.id).isNotEmpty;
     if (pi.isRustDeskIdd) {
       final vList = pi.RustDeskVirtualDisplays;
-      return Obx(() => Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (var i = 0; i < kMaxVirtualDisplayCount; i++)
-                _choiceChip(
-                  p: p,
-                  label: '虚拟屏 ${i + 1}',
-                  selected: vList.contains(i + 1),
-                  onTap: privacyActive
-                      ? () {}
-                      : () => bind.sessionToggleVirtualDisplay(
-                            sessionId: widget.ffi.sessionId,
-                            index: i + 1,
-                            on: !vList.contains(i + 1),
-                          ),
-                ),
-              if (vList.isNotEmpty)
-                _choiceChip(
-                  p: p,
-                  label: '拔出全部',
-                  selected: false,
-                  onTap: privacyActive
-                      ? () {}
-                      : () => bind.sessionToggleVirtualDisplay(
-                            sessionId: widget.ffi.sessionId,
-                            index: kAllVirtualDisplay,
-                            on: false,
-                          ),
-                ),
-            ],
-          ));
+      return Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (var i = 0; i < kMaxVirtualDisplayCount; i++)
+            _choiceChip(
+              p: p,
+              label: '虚拟屏 ${i + 1}',
+              selected: vList.contains(i + 1),
+              onTap: privacyActive
+                  ? () {}
+                  : () => bind.sessionToggleVirtualDisplay(
+                        sessionId: widget.ffi.sessionId,
+                        index: i + 1,
+                        on: !vList.contains(i + 1),
+                      ),
+            ),
+          if (vList.isNotEmpty)
+            _choiceChip(
+              p: p,
+              label: '拔出全部',
+              selected: false,
+              onTap: privacyActive
+                  ? () {}
+                  : () => bind.sessionToggleVirtualDisplay(
+                        sessionId: widget.ffi.sessionId,
+                        index: kAllVirtualDisplay,
+                        on: false,
+                      ),
+            ),
+        ],
+      );
     }
     if (pi.isAmyuniIdd) {
       final count = pi.amyuniVirtualDisplayCount;
-      return Obx(() => Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                '虚拟屏: ${count.value}',
-                style: TextStyle(fontSize: 11.5, color: p.textPrimary),
-              ),
-              _choiceChip(
-                p: p,
-                label: '+ 增加',
-                selected: false,
-                onTap: privacyActive || count.value >= 4
-                    ? () {}
-                    : () => bind.sessionToggleVirtualDisplay(
-                          sessionId: widget.ffi.sessionId,
-                          index: 0,
-                          on: true,
-                        ),
-              ),
-              _choiceChip(
-                p: p,
-                label: '- 减少',
-                selected: false,
-                onTap: privacyActive || count.value <= 0
-                    ? () {}
-                    : () => bind.sessionToggleVirtualDisplay(
-                          sessionId: widget.ffi.sessionId,
-                          index: 0,
-                          on: false,
-                        ),
-              ),
-              if (count.value > 0)
-                _choiceChip(
-                  p: p,
-                  label: '拔出全部',
-                  selected: false,
-                  onTap: privacyActive
-                      ? () {}
-                      : () => bind.sessionToggleVirtualDisplay(
-                            sessionId: widget.ffi.sessionId,
-                            index: kAllVirtualDisplay,
-                            on: false,
-                          ),
-                ),
-            ],
-          ));
+      return Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            '虚拟屏: $count',
+            style: TextStyle(fontSize: 11.5, color: p.textPrimary),
+          ),
+          _choiceChip(
+            p: p,
+            label: '+ 增加',
+            selected: false,
+            onTap: privacyActive || count >= 4
+                ? () {}
+                : () => bind.sessionToggleVirtualDisplay(
+                      sessionId: widget.ffi.sessionId,
+                      index: 0,
+                      on: true,
+                    ),
+          ),
+          _choiceChip(
+            p: p,
+            label: '- 减少',
+            selected: false,
+            onTap: privacyActive || count <= 0
+                ? () {}
+                : () => bind.sessionToggleVirtualDisplay(
+                      sessionId: widget.ffi.sessionId,
+                      index: 0,
+                      on: false,
+                    ),
+          ),
+          if (count > 0)
+            _choiceChip(
+              p: p,
+              label: '拔出全部',
+              selected: false,
+              onTap: privacyActive
+                  ? () {}
+                  : () => bind.sessionToggleVirtualDisplay(
+                        sessionId: widget.ffi.sessionId,
+                        index: kAllVirtualDisplay,
+                        on: false,
+                      ),
+            ),
+        ],
+      );
     }
     return const SizedBox.shrink();
   }
