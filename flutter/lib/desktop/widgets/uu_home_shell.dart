@@ -192,11 +192,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
   Widget build(BuildContext context) {
     final isOutgoingOnly = bind.isOutgoingOnly();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final sidebarBg =
-        isDark ? kUuSidebarBg : Theme.of(context).colorScheme.background;
-    final mainBg =
-        isDark ? kUuBgDeep : Theme.of(context).scaffoldBackgroundColor;
-    final dividerColor = isDark ? kUuBorder : Theme.of(context).dividerColor;
+    final p = UuPalette.of(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,18 +200,18 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
         Container(
           width: 216,
           decoration: BoxDecoration(
-            color: sidebarBg,
-            border: Border(right: BorderSide(color: dividerColor, width: 1)),
+            color: p.bgSidebar,
+            border: Border(right: BorderSide(color: p.border, width: 1)),
           ),
-          child: _buildSidebar(context, isDark),
+          child: _buildSidebar(context, isDark, p),
         ),
         Expanded(
           child: Container(
-            color: mainBg,
+            color: p.bgMain,
             child: Column(
               children: [
-                Expanded(child: _buildMainPane(context, isDark)),
-                if (!isOutgoingOnly) Divider(height: 1, color: dividerColor),
+                Expanded(child: _buildMainPane(context, isDark, p)),
+                if (!isOutgoingOnly) Divider(height: 1, color: p.border),
                 if (!isOutgoingOnly) const OnlineStatusWidget(),
               ],
             ),
@@ -225,9 +221,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
     );
   }
 
-  Widget _buildSidebar(BuildContext context, bool isDark) {
-    final textPrimary = isDark ? kUuTextPrimary : Colors.black87;
-    final textMuted = isDark ? kUuTextMuted : Colors.black54;
+  Widget _buildSidebar(BuildContext context, bool isDark, UuPalette p) {
+    final textPrimary = p.textPrimary;
+    final textMuted = p.textMuted;
 
     return Column(
       children: [
@@ -240,6 +236,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                 title: '我的设备',
                 expanded: _devicesExpanded,
                 textColor: textPrimary,
+                mutedColor: textMuted,
                 onTap: () => setState(() => _devicesExpanded = !_devicesExpanded),
               ),
               if (_devicesExpanded) ...[
@@ -249,8 +246,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                       _selectedPeer?.id == peer.id;
                   return _buildSidebarRow(
                     selected: selected,
+                    palette: p,
                     icon: _platformIcon(peer.platform),
-                    iconColor: selected ? kUuAccent : textMuted,
+                    iconColor: selected ? p.accent : textMuted,
                     label: _peerDisplayName(peer),
                     trailing: peer.online
                         ? Container(
@@ -273,8 +271,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                 }),
                 _buildSidebarRow(
                   selected: _activePage == _UuSidebarPage.allDevices,
+                  palette: p,
                   icon: Icons.grid_view_rounded,
-                  iconColor: kUuAccent,
+                  iconColor: p.accent,
                   label: '全部设备',
                   textColor: textPrimary,
                   onTap: () =>
@@ -287,14 +286,16 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                 title: '远程协助',
                 expanded: _assistExpanded,
                 textColor: textPrimary,
+                mutedColor: textMuted,
                 onTap: () => setState(() => _assistExpanded = !_assistExpanded),
               ),
               if (_assistExpanded) ...[
                 const SizedBox(height: 2),
                 _buildSidebarRow(
                   selected: _activePage == _UuSidebarPage.assist,
+                  palette: p,
                   icon: Icons.add_link_rounded,
-                  iconColor: kUuAccent,
+                  iconColor: p.accent,
                   label: '开始协助',
                   textColor: textPrimary,
                   onTap: () =>
@@ -302,8 +303,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                 ),
                 _buildSidebarRow(
                   selected: _activePage == _UuSidebarPage.favorites,
+                  palette: p,
                   icon: Icons.bookmark_rounded,
-                  iconColor: kUuAccent,
+                  iconColor: p.accent,
                   label: '收藏设备',
                   textColor: textPrimary,
                   onTap: () =>
@@ -313,12 +315,27 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
             ],
           ),
         ),
-        if (!bind.isDisableSettings()) ...[
-          Divider(height: 1, color: isDark ? kUuBorder : Colors.black12),
+        Divider(height: 1, color: p.border),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 2),
+          child: _buildSidebarRow(
+            selected: false,
+            palette: p,
+            icon: isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            iconColor: p.accent,
+            label: isDark ? '切换浅色磨砂' : '切换蓝紫暗色',
+            textColor: textPrimary,
+            onTap: () => MyTheme.changeDarkMode(
+              isDark ? ThemeMode.light : ThemeMode.dark,
+            ),
+          ),
+        ),
+        if (!bind.isDisableSettings())
           Padding(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.fromLTRB(8, 2, 8, 8),
             child: _buildSidebarRow(
               selected: false,
+              palette: p,
               icon: Icons.settings_outlined,
               iconColor: textMuted,
               label: translate('Settings'),
@@ -326,7 +343,6 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
               onTap: () => DesktopTabPage.onAddSetting(),
             ),
           ),
-        ],
       ],
     );
   }
@@ -336,6 +352,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
     required String title,
     required bool expanded,
     required Color textColor,
+    required Color mutedColor,
     required VoidCallback onTap,
   }) {
     return InkWell(
@@ -362,7 +379,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                   ? Icons.keyboard_arrow_up_rounded
                   : Icons.keyboard_arrow_down_rounded,
               size: 16,
-              color: kUuTextMuted,
+              color: mutedColor,
             ),
           ],
         ),
@@ -372,6 +389,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
 
   Widget _buildSidebarRow({
     required bool selected,
+    required UuPalette palette,
     required IconData icon,
     required Color iconColor,
     required String label,
@@ -386,7 +404,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
         height: 34,
         margin: const EdgeInsets.symmetric(vertical: 1),
         decoration: BoxDecoration(
-          color: selected ? Colors.white.withOpacity(0.08) : Colors.transparent,
+          color: selected ? palette.accentSoft : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -395,7 +413,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
               width: 3,
               height: 16,
               decoration: BoxDecoration(
-                color: selected ? kUuAccent : Colors.transparent,
+                color: selected ? palette.accent : Colors.transparent,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -424,34 +442,86 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
     );
   }
 
-  Widget _buildMainPane(BuildContext context, bool isDark) {
+  Widget _buildMainPane(BuildContext context, bool isDark, UuPalette p) {
     switch (_activePage) {
       case _UuSidebarPage.deviceDetail:
-        return _buildDeviceDetailView(context, isDark);
+        return _buildDeviceDetailView(context, p);
       case _UuSidebarPage.allDevices:
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        return _buildUnifiedCollectionPane(
+          palette: p,
+          title: '全部设备',
+          subtitle: '已发现、近期连接与本地记录设备，支持卡片快速连接与右键操作',
           child: PeerTabPage(),
         );
       case _UuSidebarPage.assist:
-        return _buildAssistView(context, isDark);
+        return _buildAssistView(context, p);
       case _UuSidebarPage.favorites:
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        return _buildUnifiedCollectionPane(
+          palette: p,
+          title: '收藏设备',
+          subtitle: '固定常用办公主力主机与双屏工作站，随时一键直连',
           child: FavoritePeersView(menuPadding: kDesktopMenuPadding),
         );
     }
   }
 
-  Widget _buildDeviceDetailView(BuildContext context, bool isDark) {
+  Widget _buildUnifiedCollectionPane({
+    required UuPalette palette,
+    required String title,
+    required String subtitle,
+    required Widget child,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  subtitle,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: palette.textMuted),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: palette.cardBg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: palette.border),
+              ),
+              child: child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDeviceDetailView(BuildContext context, UuPalette p) {
     final peer = _selectedPeer;
     final title = peer != null ? _peerDisplayName(peer) : '快速直连桌面';
     final targetId = peer?.id ?? _quickConnectController.text.trim();
     final isOnline = peer?.online ?? false;
-    final cardColor = isDark ? kUuCardBg : const Color(0xFFF6F8FC);
-    final borderColor = isDark ? kUuBorder : Colors.black12;
-    final textPrimary = isDark ? kUuTextPrimary : Colors.black87;
-    final textMuted = isDark ? kUuTextMuted : Colors.black54;
+    final cardColor = p.cardBg;
+    final borderColor = p.border;
+    final textPrimary = p.textPrimary;
+    final textMuted = p.textMuted;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
@@ -466,11 +536,11 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                 decoration: BoxDecoration(
                   color: isOnline
                       ? kUuOnlineGreen.withOpacity(0.18)
-                      : Colors.white.withOpacity(0.08),
+                      : p.surfaceTint,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: isOnline
-                        ? kUuOnlineGreen.withOpacity(0.45)
+                        ? kUuOnlineGreen.withOpacity(0.55)
                         : borderColor,
                   ),
                 ),
@@ -501,7 +571,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
+                    color: p.surfaceTint,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: borderColor),
                   ),
@@ -516,7 +586,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
           Container(
             decoration: BoxDecoration(
               color: cardColor,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: borderColor),
             ),
             clipBehavior: Clip.antiAlias,
@@ -533,15 +603,11 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                   child: Container(
                     height: 200,
                     width: double.infinity,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: RadialGradient(
-                        center: Alignment(0.15, -0.1),
+                        center: const Alignment(0.15, -0.1),
                         radius: 1.05,
-                        colors: [
-                          Color(0xFF1D4ED8),
-                          Color(0xFF132554),
-                          Color(0xFF0A1124),
-                        ],
+                        colors: p.heroGradient,
                       ),
                     ),
                     child: Center(
@@ -558,8 +624,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                               }
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: kUuAccent,
-                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.white,
+                              foregroundColor: p.accent,
+                              elevation: 2,
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 18, vertical: 10),
                               shape: RoundedRectangleBorder(
@@ -575,20 +642,21 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 3),
+                                horizontal: 11, vertical: 4),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.4),
+                              color: Colors.black.withOpacity(0.24),
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: kUuBorder),
+                              border: Border.all(
+                                  color: Colors.white.withOpacity(0.22)),
                             ),
                             child: const Text(
-                              '支持 流畅/高清/超清/原画 4:4:4 · 30~120fps · 防窥黑屏',
+                              '支持 流畅/高清/超清/原画4:4:4 · 虚拟屏/多屏切换 · Ctrl+C/V互传 · 侧边悬浮球',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: kUuTextPrimary,
+                                fontSize: 11.5,
+                                color: Colors.white,
                               ),
                             ),
                           ),
@@ -656,7 +724,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: cardColor.withOpacity(0.75),
+              color: cardColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: borderColor),
             ),
@@ -684,7 +752,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                 ElevatedButton(
                   onPressed: () => _connectPeer(_quickConnectController.text),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: kUuAccent,
+                    backgroundColor: p.accent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 18, vertical: 11),
@@ -731,11 +799,11 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
     );
   }
 
-  Widget _buildAssistView(BuildContext context, bool isDark) {
-    final cardColor = isDark ? kUuCardBg : const Color(0xFFF6F8FC);
-    final borderColor = isDark ? kUuBorder : Colors.black12;
-    final textPrimary = isDark ? kUuTextPrimary : Colors.black87;
-    final textMuted = isDark ? kUuTextMuted : Colors.black54;
+  Widget _buildAssistView(BuildContext context, UuPalette p) {
+    final cardColor = p.cardBg;
+    final borderColor = p.border;
+    final textPrimary = p.textPrimary;
+    final textMuted = p.textMuted;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
@@ -776,9 +844,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                       TextButton(
                         onPressed: () =>
                             DesktopSettingPage.switch2page(SettingsTabKey.safety),
-                        child: const Text(
+                        child: Text(
                           '安全与固定密码设置',
-                          style: TextStyle(fontSize: 12, color: kUuAccent),
+                          style: TextStyle(fontSize: 12, color: p.accent),
                         ),
                       ),
                     ],
@@ -880,7 +948,7 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                     ElevatedButton(
                       onPressed: () => _connectPeer(_idController.text),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: kUuAccent,
+                        backgroundColor: p.accent,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 11),
@@ -913,9 +981,9 @@ class _UuHomeShellState extends State<UuHomeShell> with WindowListener {
                         avatar: Icon(
                           Icons.star_border_rounded,
                           size: 14,
-                          color: kUuAccent,
+                          color: p.accent,
                         ),
-                        backgroundColor: Colors.white.withOpacity(0.05),
+                        backgroundColor: p.surfaceTint,
                         side: BorderSide(color: borderColor),
                         onPressed: () => _connectPeer(peer.id),
                       );

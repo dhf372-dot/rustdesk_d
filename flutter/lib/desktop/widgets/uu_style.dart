@@ -3,17 +3,104 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/consts.dart';
 
-const Color kUuAccent = Color(0xFF2F7CF6);
-const Color kUuAccentSoft = Color(0x282F7CF6);
-const Color kUuBgDeep = Color(0xFF0B0F1A);
-const Color kUuSidebarBg = Color(0xFF0E1422);
-const Color kUuCardBg = Color(0xFF141B2D);
-const Color kUuToolbarBg = Color(0xCC101726);
-const Color kUuPopoverBg = Color(0xEB101726);
-const Color kUuBorder = Color(0x1EFFFFFF);
-const Color kUuTextPrimary = Color(0xFFF1F5F9);
-const Color kUuTextMuted = Color(0xFF94A3B8);
+// Soft blue-gray / blue-purple legacy fallbacks for callers using static constants.
+const Color kUuAccent = Color(0xFF6C8CFF);
+const Color kUuAccentSoft = Color(0x336C8CFF);
+const Color kUuBgDeep = Color(0xFF23293F);
+const Color kUuSidebarBg = Color(0xFF282F48);
+const Color kUuCardBg = Color(0xE0303856);
+const Color kUuToolbarBg = Color(0xE82D3552);
+const Color kUuPopoverBg = Color(0xF5313958);
+const Color kUuBorder = Color(0x2ACBD5E1);
+const Color kUuTextPrimary = Color(0xFFF1F5FF);
+const Color kUuTextMuted = Color(0xFFB4C0DF);
 const Color kUuOnlineGreen = Color(0xFF34D399);
+const Color kUuWarnAmber = Color(0xFFFBBF24);
+
+class UuPalette {
+  final Color bgMain;
+  final Color bgSidebar;
+  final Color cardBg;
+  final Color panelBg;
+  final Color popoverBg;
+  final Color surfaceTint;
+  final Color border;
+  final Color textPrimary;
+  final Color textMuted;
+  final Color accent;
+  final Color accentSoft;
+  final Color statusPillBg;
+  final Color statusPillBorder;
+  final Color statusPillText;
+  final List<Color> heroGradient;
+
+  const UuPalette({
+    required this.bgMain,
+    required this.bgSidebar,
+    required this.cardBg,
+    required this.panelBg,
+    required this.popoverBg,
+    required this.surfaceTint,
+    required this.border,
+    required this.textPrimary,
+    required this.textMuted,
+    required this.accent,
+    required this.accentSoft,
+    required this.statusPillBg,
+    required this.statusPillBorder,
+    required this.statusPillText,
+    required this.heroGradient,
+  });
+
+  static const UuPalette light = UuPalette(
+    bgMain: Color(0xFFF3F6FB),
+    bgSidebar: Color(0xFFEDF2FA),
+    cardBg: Color(0xEBFFFFFF),
+    panelBg: Color(0xEBF8FAFF),
+    popoverBg: Color(0xF7FFFFFF),
+    surfaceTint: Color(0x0D1E293B),
+    border: Color(0x1A1E293B),
+    textPrimary: Color(0xFF1E293B),
+    textMuted: Color(0xFF64748B),
+    accent: Color(0xFF3B82F6),
+    accentSoft: Color(0x1F3B82F6),
+    statusPillBg: Color(0x6BFFFFFF),
+    statusPillBorder: Color(0x241E293B),
+    statusPillText: Color(0xFF1E293B),
+    heroGradient: <Color>[
+      Color(0xFF3B82F6),
+      Color(0xFF6366F1),
+      Color(0xFF4F46E5),
+    ],
+  );
+
+  // Soft blue-gray / blue-purple dark theme (comfortable contrast without heavy black).
+  static const UuPalette dark = UuPalette(
+    bgMain: Color(0xFF23293F),
+    bgSidebar: Color(0xFF282F48),
+    cardBg: Color(0xE0303856),
+    panelBg: Color(0xE82D3552),
+    popoverBg: Color(0xF5313958),
+    surfaceTint: Color(0x18FFFFFF),
+    border: Color(0x2ACBD5E1),
+    textPrimary: Color(0xFFF1F5FF),
+    textMuted: Color(0xFFB4C0DF),
+    accent: Color(0xFF6C8CFF),
+    accentSoft: Color(0x336C8CFF),
+    statusPillBg: Color(0x7023293F),
+    statusPillBorder: Color(0x2ECBD5E1),
+    statusPillText: Color(0xFFF1F5FF),
+    heroGradient: <Color>[
+      Color(0xFF5B7CFA),
+      Color(0xFF6D5DF6),
+      Color(0xFF3D456E),
+    ],
+  );
+
+  static UuPalette of(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? dark : light;
+  }
+}
 
 enum UuQualityTier {
   smooth,
@@ -112,6 +199,7 @@ class UuGlassBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = UuPalette.of(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: BackdropFilter(
@@ -119,10 +207,10 @@ class UuGlassBox extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: color ?? kUuCardBg.withOpacity(0.82),
+            color: color ?? palette.cardBg,
             borderRadius: BorderRadius.circular(borderRadius),
             border: Border.all(
-              color: borderColor ?? kUuBorder,
+              color: borderColor ?? palette.border,
               width: 1,
             ),
           ),

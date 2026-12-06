@@ -468,6 +468,8 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
   final _fraction = 0.5.obs;
   final _edge = _ToolbarEdge.top.obs;
   final _dragging = false.obs;
+  final RxBool _showClassicToolbar = false.obs;
+  final RxBool _showNetworkPill = true.obs;
   // Live drag preview: where the toolbar would dock if the user dropped now.
   final _previewEdge = Rxn<_ToolbarEdge>();
   final _previewFraction = Rxn<double>();
@@ -693,8 +695,10 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
           !_dockingOptionsInitialized.value) {
         return const SizedBox.shrink();
       }
-      // If toolbar is hidden, return empty widget
-      if (hide.value) {
+      final useUuOverlay =
+          !isWeb && widget.ffi.connType == ConnType.defaultConn;
+      // If classic toolbar is hidden and UU overlay is not active, return empty.
+      if (hide.value && !useUuOverlay) {
         return const SizedBox.shrink();
       }
       final edge = _edge.value;
@@ -724,20 +728,35 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       // Always return the Stack — even when not dragging — so the toolbar's
       // position in the Element tree stays stable. Wrapping/unwrapping it
       // mid-drag was killing the Draggable's gesture state.
+      final showToolbarNow =
+          (!useUuOverlay || _showClassicToolbar.value) && !hide.value;
+
       return Stack(
         fit: StackFit.expand,
         children: [
-          IgnorePointer(
-            child: Obx(() {
-              final pe = _previewEdge.value;
-              final pf = _previewFraction.value;
-              if (!_dragging.isTrue || pe == null || pf == null) {
-                return const SizedBox.shrink();
-              }
-              return _buildDragPreview(context, pe, pf, _toolbarSize.value);
-            }),
-          ),
-          toolbar,
+          if (showToolbarNow)
+            IgnorePointer(
+              child: Obx(() {
+                final pe = _previewEdge.value;
+                final pf = _previewFraction.value;
+                if (!_dragging.isTrue || pe == null || pf == null) {
+                  return const SizedBox.shrink();
+                }
+                return _buildDragPreview(context, pe, pf, _toolbarSize.value);
+              }),
+            ),
+          if (showToolbarNow) toolbar,
+          if (useUuOverlay && _showNetworkPill.value)
+            UuTransparentStatusPill(id: widget.id, ffi: widget.ffi),
+          if (useUuOverlay)
+            UuFloatingControlBall(
+              id: widget.id,
+              ffi: widget.ffi,
+              showNetworkPill: _showNetworkPill,
+              showClassicToolbar: _showClassicToolbar,
+              onToggleFullscreen: () =>
+                  _setFullscreen(!stateGlobal.fullscreen.value),
+            ),
         ],
       );
     });
@@ -873,7 +892,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     final spacer = isHorizontal
         ? SizedBox(width: _ToolbarTheme.buttonHMargin * 2)
         : SizedBox(height: _ToolbarTheme.buttonHMargin * 2);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = UuPalette.of(context);
     final toolbarBody = SingleChildScrollView(
       scrollDirection: innerAxis,
       child: Theme(
@@ -896,29 +915,21 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       elevation: _ToolbarTheme.elevation,
       shadowColor: MyTheme.color(context).shadow,
       borderRadius: toolbarBorderRadius,
-      color: isDark
-          ? Colors.transparent
-          : Theme.of(context)
-              .menuBarTheme
-              .style
-              ?.backgroundColor
-              ?.resolve(MaterialState.values.toSet()),
-      child: isDark
-          ? ClipRRect(
+      color: Colors.transparent,
+      child: ClipRRect(
+        borderRadius: toolbarBorderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            decoration: BoxDecoration(
+              color: p.panelBg,
               borderRadius: toolbarBorderRadius,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: kUuToolbarBg,
-                    borderRadius: toolbarBorderRadius,
-                    border: Border.all(color: kUuBorder, width: 1),
-                  ),
-                  child: toolbarBody,
-                ),
-              ),
-            )
-          : toolbarBody,
+              border: Border.all(color: p.border, width: 1),
+            ),
+            child: toolbarBody,
+          ),
+        ),
+      ),
     );
     final handle = _buildDraggableCollapse(context, edge, isHorizontal);
     // The handle hangs off the interior face of the toolbar (away from the
